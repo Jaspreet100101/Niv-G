@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+config="${XDG_CONFIG_HOME:-$HOME/.config}/niv-setu"
+export NIV_KEY="$(<"$config/key")"
+[[ $NIV_KEY =~ ^[[:xdigit:]]{64}$ ]] || { echo 'Invalid Niv-Setu key; preserve or repair config/niv-setu/key' >&2; exit 1; }
+if [[ -f "$config/usb-ids" ]]; then export NIV_USB_IDS="$(<"$config/usb-ids")"; fi
+case "${1:-auto}" in
+  auto) exec "$HOME/.local/lib/niv-setu/niv-setu-receiver" --auto ;;
+  udp) exec "$HOME/.local/lib/niv-setu/niv-setu-receiver" ;;
+  *) echo 'Invalid receiver mode' >&2; exit 2 ;;
+esac

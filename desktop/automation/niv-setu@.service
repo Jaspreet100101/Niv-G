@@ -1,0 +1,15 @@
+[Unit]
+Description=Niv-Setu receiver (%i)
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+[Service]
+Type=exec
+ExecStart=%h/.local/lib/niv-setu/run-receiver %i
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=15
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

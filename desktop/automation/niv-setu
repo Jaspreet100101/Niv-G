@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+case "${1:-start}" in
+  start|auto)
+    systemctl --user stop niv-setu@udp.service
+    systemctl --user start niv-setu@auto.service
+    echo 'Niv-Setu started: automatic USB + UDP. Bluetooth pairs independently.'
+    ;;
+  udp)
+    systemctl --user stop niv-setu@auto.service
+    systemctl --user start niv-setu@udp.service
+    echo 'Niv-Setu started: network only (Wi-Fi / USB tethering).'
+    ;;
+  stop)
+    systemctl --user stop niv-setu@auto.service niv-setu@udp.service
+    echo 'Niv-Setu receiver stopped.'
+    ;;
+  status)
+    systemctl --user --no-pager status niv-setu@auto.service niv-setu@udp.service || true
+    echo 'Laptop IPv4 addresses:'; ip -4 -br addr
+    ;;
+  logs) exec journalctl --user -u niv-setu@auto.service -u niv-setu@udp.service -n 50 -f ;;
+  key) cat "${XDG_CONFIG_HOME:-$HOME/.config}/niv-setu/key" ;;
+  *) echo 'Usage: niv-setu [start|auto|udp|stop|status|logs|key]' >&2; exit 2 ;;
+esac
